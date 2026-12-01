@@ -1,18 +1,21 @@
+import os
 from typing import Optional
 from fastapi import Depends, FastAPI, HTTPException, Path, Query
 from fastapi.encoders import jsonable_encoder
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from bd.database import Base, Session, engine
 from models.movie import Movie as ModelMovie
 from user_jwt import JWTBearer, createToken
-from fastapi.middleware.cors import CORSMiddleware
 
 app = FastAPI(
     title="Aprendiendo FastAPI",
     description="Una api en los primeros pasos",
     version="0.0.1",
 )
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -20,7 +23,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
 Base.metadata.create_all(bind=engine)
+
+frontend_dir = os.path.join(os.path.dirname(os.path.realpath(__file__)), "frontend")
+if os.path.isdir(frontend_dir):
+    app.mount("/app", StaticFiles(directory=frontend_dir, html=True), name="frontend")
 
 
 class Movie(BaseModel):
@@ -51,10 +59,18 @@ def login(user: User):
 
 @app.get("/", tags=["inicio"])
 def read_root():
+    index_path = os.path.join(frontend_dir, "index.html")
+    if os.path.isfile(index_path):
+        return FileResponse(index_path)
     return HTMLResponse("<h2>Hola mundo!</h2>")
 
 
-@app.get("/movies", tags=["Movies"], dependencies=[Depends(JWTBearer())], status_code=200)
+@app.get(
+    "/movies",
+    tags=["Movies"],
+    dependencies=[Depends(JWTBearer())],
+    status_code=200,
+)
 def get_movies():
     with Session() as db:
         data = db.query(ModelMovie).all()
@@ -62,7 +78,7 @@ def get_movies():
 
 
 @app.get("/movies/{id}", tags=["Movies"], status_code=200)
-def get_movie(id: int = Path(ge=1, le=100)):
+def get_movie(id: int = Path(ge=0, le=100)):
     with Session() as db:
         data = db.query(ModelMovie).filter(ModelMovie.id == id).first()
         if not data:
@@ -85,7 +101,12 @@ def get_movies_by_category(
         return JSONResponse(content=jsonable_encoder(data), status_code=200)
 
 
-@app.post("/movies", tags=["Movies"], dependencies=[Depends(JWTBearer())], status_code=201)
+@app.post(
+    "/movies",
+    tags=["Movies"],
+    dependencies=[Depends(JWTBearer())],
+    status_code=201,
+)
 def create_movie(movie: Movie):
     with Session() as db:
         new_movie = ModelMovie(**movie.model_dump())
@@ -101,7 +122,12 @@ def create_movie(movie: Movie):
         )
 
 
-@app.put("/movies/{id}", tags=["Movies"], dependencies=[Depends(JWTBearer())], status_code=200)
+@app.put(
+    "/movies/{id}",
+    tags=["Movies"],
+    dependencies=[Depends(JWTBearer())],
+    status_code=200,
+)
 def update_movie(id: int, movie: Movie):
     with Session() as db:
         data = db.query(ModelMovie).filter(ModelMovie.id == id).first()
@@ -119,7 +145,12 @@ def update_movie(id: int, movie: Movie):
         )
 
 
-@app.delete("/movies/{id}", tags=["Movies"], dependencies=[Depends(JWTBearer())], status_code=200)
+@app.delete(
+    "/movies/{id}",
+    tags=["Movies"],
+    dependencies=[Depends(JWTBearer())],
+    status_code=200,
+)
 def delete_movie(id: int):
     with Session() as db:
         data = db.query(ModelMovie).filter(ModelMovie.id == id).first()
