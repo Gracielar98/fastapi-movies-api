@@ -3,60 +3,110 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cliente FastAPI - Películas</title>
+    <title>CineVault — Gestión de Películas (FastAPI + JWT)</title>
     <link rel="stylesheet" href="/app/styles/app.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Gestión de Películas (FastAPI + JWT)</h1>
-
-        <div class="card">
-            <h2>1. Configuración e Inicio de Sesión</h2>
-            <div class="form-grid">
-                <input type="text" id="apiUrl" placeholder="URL base de la API" value="http://127.0.0.1:8000">
-                <input type="email" id="email" placeholder="Correo" value="admin@correo.com">
-                <input type="password" id="password" placeholder="Contraseña" value="admin123">
-                <button type="button" id="loginBtn">Iniciar Sesión</button>
+    <header class="topbar">
+        <div class="container topbar-inner">
+            <div class="brand">
+                <span class="brand-icon" aria-hidden="true">🎬</span>
+                <div>
+                    <h1>CineVault</h1>
+                    <p class="subtitle">Panel CRUD conectado a FastAPI con autenticación JWT</p>
+                </div>
             </div>
-            <div id="authStatus" class="status">Estado: Sin token</div>
+            <span class="badge-api">FastAPI • SQLite • JWT</span>
         </div>
+    </header>
 
-        <div class="card">
-            <h2 id="formTitle">2. Crear / Editar Película</h2>
+    <main class="container main-content">
+        <section class="card">
+            <div class="card-header">
+                <h2>1. Conexión e Inicio de Sesión</h2>
+                <span class="step-tag">Autenticación</span>
+            </div>
+            <div class="form-grid auth-grid">
+                <div class="field">
+                    <label for="apiUrl">URL base de la API</label>
+                    <input type="text" id="apiUrl" placeholder="https://tu-api.onrender.com" value="http://127.0.0.1:8000">
+                </div>
+                <div class="field">
+                    <label for="email">Correo electrónico</label>
+                    <input type="email" id="email" placeholder="admin@correo.com" value="admin@correo.com">
+                </div>
+                <div class="field">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="password" placeholder="••••••••" value="admin123">
+                </div>
+                <div class="field field-action">
+                    <label class="sr-only" for="loginBtn">Acción</label>
+                    <button type="button" id="loginBtn" class="btn btn-primary">Iniciar Sesión</button>
+                </div>
+            </div>
+            <div id="authStatus" class="status-bar">Estado: Sin token</div>
+        </section>
+
+        <section class="card">
+            <div class="card-header">
+                <h2 id="formTitle">2. Crear / Editar Película</h2>
+                <span class="step-tag">Formulario</span>
+            </div>
             <form id="movieForm">
                 <input type="hidden" id="editingId">
-                <div class="form-grid">
-                    <input type="text" id="title" placeholder="Título (5-60 chars)" required>
-                    <input type="text" id="overview" placeholder="Descripción (15-60 chars)" required>
-                    <input type="number" id="year" placeholder="Año (ej. 1997)" value="2023" required>
-                    <input type="number" step="0.1" min="1" max="10" id="rating" placeholder="Rating (1-10)" value="8.5" required>
-                    <input type="text" id="category" placeholder="Categoría (3-15 chars)" required>
+                <div class="form-grid movie-grid">
+                    <div class="field">
+                        <label for="title">Título (5–60 caracteres)</label>
+                        <input type="text" id="title" placeholder="Ej. Interestelar" required>
+                    </div>
+                    <div class="field field-wide">
+                        <label for="overview">Descripción (15–60 caracteres)</label>
+                        <input type="text" id="overview" placeholder="Ej. Viaje espacial a través de un agujero de gusano" required>
+                    </div>
+                    <div class="field">
+                        <label for="year">Año</label>
+                        <input type="number" id="year" placeholder="2023" value="2023" required>
+                    </div>
+                    <div class="field">
+                        <label for="rating">Rating (1–10)</label>
+                        <input type="number" step="0.1" min="1" max="10" id="rating" placeholder="8.5" value="8.5" required>
+                    </div>
+                    <div class="field">
+                        <label for="category">Categoría (3–15 caracteres)</label>
+                        <input type="text" id="category" placeholder="Ej. ciencia ficcion" required>
+                    </div>
                 </div>
-                <button type="submit" id="saveMovieBtn">Guardar Película</button>
-                <button type="button" id="cancelEditBtn" class="secondary" style="display:none;">Cancelar Edición</button>
+                <div class="form-actions">
+                    <button type="submit" id="saveMovieBtn" class="btn btn-primary">Guardar Película</button>
+                    <button type="button" id="cancelEditBtn" class="btn btn-secondary" style="display:none;">Cancelar Edición</button>
+                </div>
             </form>
-            <div id="crudStatus" class="status"></div>
-        </div>
+            <div id="crudStatus" class="status-bar"></div>
+        </section>
 
-        <div class="card">
-            <h2>3. Catálogo de Películas</h2>
-            <button type="button" id="loadMoviesBtn">Actualizar Lista</button>
-            <table>
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Título</th>
-                        <th>Descripción</th>
-                        <th>Año</th>
-                        <th>Rating</th>
-                        <th>Categoría</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="moviesTableBody"></tbody>
-            </table>
-        </div>
-    </div>
+        <section class="card">
+            <div class="card-header">
+                <h2>3. Catálogo de Películas</h2>
+                <button type="button" id="loadMoviesBtn" class="btn btn-outline">Actualizar Lista</button>
+            </div>
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Título</th>
+                            <th>Descripción</th>
+                            <th>Año</th>
+                            <th>Rating</th>
+                            <th>Categoría</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="moviesTableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </main>
 
     <script src="/app/app.js"></script>
 </body>
