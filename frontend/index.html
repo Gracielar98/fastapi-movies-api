@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cliente FastAPI - Películas</title>
+    <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Gestión de Películas (FastAPI + JWT)</h1>
+
+        <div class="card">
+            <h2>1. Configuración e Inicio de Sesión</h2>
+            <div class="form-grid">
+                <input type="text" id="apiUrl" placeholder="URL base de la API" value="http://127.0.0.1:8000">
+                <input type="email" id="email" placeholder="Correo" value="admin@correo.com">
+                <input type="password" id="password" placeholder="Contraseña" value="admin123">
+                <button type="button" id="loginBtn">Iniciar Sesión</button>
+            </div>
+            <div id="authStatus" class="status">Estado: Sin token</div>
+        </div>
+
+        <div class="card">
+            <h2 id="formTitle">2. Crear / Editar Película</h2>
+            <form id="movieForm">
+                <input type="hidden" id="editingId">
+                <div class="form-grid">
+                    <input type="text" id="title" placeholder="Título (5-60 chars)" required>
+                    <input type="text" id="overview" placeholder="Descripción (15-60 chars)" required>
+                    <input type="number" id="year" placeholder="Año (ej. 1997)" value="2023" required>
+                    <input type="number" step="0.1" min="1" max="10" id="rating" placeholder="Rating (1-10)" value="8.5" required>
+                    <input type="text" id="category" placeholder="Categoría (3-15 chars)" required>
+                </div>
+                <button type="submit" id="saveMovieBtn">Guardar Película</button>
+                <button type="button" id="cancelEditBtn" class="secondary" style="display:none;">Cancelar Edición</button>
+            </form>
+            <div id="crudStatus" class="status"></div>
+        </div>
+
+        <div class="card">
+            <h2>3. Catálogo de Películas</h2>
+            <button type="button" id="loadMoviesBtn">Actualizar Lista</button>
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Título</th>
+                        <th>Descripción</th>
+                        <th>Año</th>
+                        <th>Rating</th>
+                        <th>Categoría</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="moviesTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="./app.js"></script>
+</body>
+</html>
